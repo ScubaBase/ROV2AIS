@@ -6,6 +6,23 @@ ROV2AIS is a Windows application that converts underwater Remotely Operated Vehi
 
 The application is primarily intended for recreational and non-professional ROV operators who want to integrate underwater positioning information with nautical charts.
 
+## Download
+
+**[Download the latest version of ROV2AIS](https://github.com/ScubaBase/ROV2AIS/releases/latest)**
+
+The latest release includes:
+
+- **Windows Installer (.msi)** – Install ROV2AIS on Windows.
+- **Quick Start Guide (PDF)** – Instructions for getting started.
+- **User Manual (PDF)** – Detailed configuration and usage instructions.
+
+Download the installer and follow the Quick Start Guide
+to configure ROV2AIS.
+
+> **Note:** The current implementation supports only
+> CeruleanTracker, which has been deprecated by Cerulean.
+> SonarView support is not yet implemented.
+
 ### Overview
 
 ROV2AIS acts as a bridge between underwater positioning systems and OpenCPN, an open-source chart plotting and navigation application.
