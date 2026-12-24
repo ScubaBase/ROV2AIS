@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ROV2AIS/ROV2AIS.csproj" />
+  <Project Path="ROV2AIS_Setup/ROV2AIS_Setup.vdproj" Type="Installer">
+    <BuildType Project="Release" />
+    <Build />
+  </Project>
+</Solution>
