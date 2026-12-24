@@ -107,4 +107,10 @@ Future development may include support for additional positioning systems and en
 
 ## Licence
 
-A software licence will be selected before the repository is made public.
+ROV2AIS is open-source software released under the
+MIT Licence.
+
+Copyright © 2026 Peter Van Grootven.
+
+See the [LICENSE](LICENSE) file for the full licence terms.
+
