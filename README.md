@@ -39,6 +39,29 @@ The basic data flow is:
 
 ROV2AIS can also forward GPS data from a topside positioning receiver to OpenCPN.
 
+### Positioning Hardware
+
+ROV2AIS uses positioning data from a Cerulean ROV Locator
+(ROVL) Mark II or Mark III system to display the underwater
+ROV's position in OpenCPN.
+
+An optional USB GPS dongle can provide the geographical
+position of the surface station. ROV2AIS can forward this
+GPS information to OpenCPN alongside the generated AIS
+messages representing the underwater ROV.
+
+Although ROV2AIS can operate without a GPS fix,
+CeruleanTracker requires a topside GPS receiver
+for its underwater positioning calculations.
+A USB GPS dongle can be used to provide this
+required GPS information.
+
+> **Compatibility Note**
+>
+> The current implementation of ROV2AIS supports only
+> CeruleanTracker, which has been deprecated by Cerulean.
+> Support for its successor, SonarView, is not yet implemented.
+
 ## Intended Audience
 
 ROV2AIS has been developed primarily for:
