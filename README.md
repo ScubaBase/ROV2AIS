@@ -1,5 +1,5 @@
 # ROV2AIS
-
+[![Sponsor ScubaBase](https://shields.io)](https://github.com)
 ## Underwater ROV Position Tracking and Visualisation in OpenCPN
 
 ROV2AIS is a Windows application that converts underwater Remotely Operated Vehicle (ROV) positioning data into synthetic Automatic Identification System (AIS) messages, enabling real-time ROV tracking, visualisation and position logging in OpenCPN.
