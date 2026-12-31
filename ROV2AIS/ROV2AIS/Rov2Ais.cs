@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Configuration;
 using System.Diagnostics;
+using System.Diagnostics.Eventing.Reader;
 using System.IO.Ports;
 using System.Net;
 using System.Text;
@@ -13,6 +14,8 @@ namespace ROV2AIS
     public partial class Rov2Ais : Form
     {
         private readonly AisUpdRelayService ars = new();
+        private readonly SonarViewRelayService sonarViewRelay = new();
+        private bool _sonarViewRelayActive = false;
         private readonly RelaySettings _relaySettings = new();
         private TopsideGpsListener _gpsListener;
         public static About? aboutFormInstance;
@@ -26,10 +29,12 @@ namespace ROV2AIS
         int delayMultiplierGPS = 1;
         //int numOfLines;
         public uint rovMmsi = 990000001;
+        public string IpAddressIn;
         public int portAddressIn;
+        public string IpAddressOut;
         public int portAddressAisOut;
         public int portAddressGpsOut;
-        private TopsideGps _TopsideGps; 
+        private TopsideGps _TopsideGps;
         private string _GpsComPort = "COM4"; // Default port
         private int _GpsBaudRate = 19200; // Default baud rate
         private bool _isGpsConnected;
@@ -42,12 +47,17 @@ namespace ROV2AIS
         public CoordinateFormat CurrentCoordinateFormat { get; set; } = CoordinateFormat.Dd;
         private MessageMonitorForm? _messageMonitor;
 
+        private bool IsSonarViewSelected => string.Equals(cbxCeruleanInterface.SelectedItem?.ToString(),
+            "SonarView",
+            StringComparison.OrdinalIgnoreCase);
+
         public Rov2Ais()
         {
             InitializeComponent();
             AppState.IsLoading = true;
 
             ars.MessageSent += Ars_MessageSent;
+            sonarViewRelay.MessageSent += Ars_MessageSent;
             _gpsListener = new TopsideGpsListener(ars);
 
             _gpsListener.TelemetryUpdated += GpsListener_TelemetryUpdated;
@@ -253,19 +263,22 @@ namespace ROV2AIS
                 return;
             }
 
+            if (txt_IPAddressIn.Text != string.Empty)
+            {
+                IpAddressIn = (txt_IPAddressIn.Text.Trim());
+            }
             if (txt_PortAddressIn.Text != string.Empty)
             {
                 portAddressIn = Convert.ToInt32(txt_PortAddressIn.Text);
             }
             if (txt_PortAddressAISOut.Text != string.Empty)
             {
-                portAddressAisOut = Convert.ToInt32(txt_PortAddressAISOut.Text);
+                portAddressAisOut = Convert.ToInt32(txt_PortAddressAISOut.Text.Trim());
             }
             if (txt_PortAddressGPSOut.Text != string.Empty)
             {
                 portAddressGpsOut = Convert.ToInt32(txt_PortAddressGPSOut.Text);
             }
-
         }
 
         private void GetMMSIData()
@@ -371,7 +384,7 @@ namespace ROV2AIS
 
         private bool Check_IpAddress(string dottedQuad)
         {
-            if (!IPAddress.TryParse(dottedQuad, out _))
+            if ((dottedQuad == string.Empty) || (!IPAddress.TryParse(dottedQuad, out _)))
             {
                 MessageBox.Show(
                     "Invalid input for IP address '" + dottedQuad + "'.",
@@ -385,7 +398,7 @@ namespace ROV2AIS
 
         private bool Check_PortNumber(string portNumber)
         {
-            if (!UInt16.TryParse(portNumber, out ushort port) || port == 0)
+            if ((portNumber == string.Empty) || (!UInt16.TryParse(portNumber, out ushort port) || port == 0))
             {
                 MessageBox.Show(
                     "Invalid input for port number '" + portNumber + "'.",
@@ -644,27 +657,122 @@ namespace ROV2AIS
 
         private void btnStartSending_Click(object sender, EventArgs e)
         {
-            if (delayAIS != 0)
+            // PVG
+            //if (delayAIS != 0)
+            //{
+            //    btnStopSending.Visible = true;
+            //    btnStartSending.Visible = false;
+            //    blnAisRunning = true;
+            //    SetFieldsInactiveAIS();
+            //    ars.Start(portAddressIn, txt_IPAddressOut.Text, portAddressAisOut, rovMmsi, _relaySettings);
+
+            //    MessageLogger.Log("SYSTEM", "APP", "-", $"AIS relay started: UDP {portAddressIn} -> {txt_IPAddressOut.Text}:{portAddressAisOut}");
+            //}
+
+            if (delayAIS == 0)
+                return;
+
+            if (blnAisRunning)
+                return;
+
+            bool useSonarView = IsSonarViewSelected;
+
+            try
             {
+                if (useSonarView)
+                {
+                    sonarViewRelay.Start(IpAddressIn, portAddressIn, IpAddressOut, portAddressAisOut, rovMmsi, _relaySettings);
+                }
+                else
+                {
+                    ars.Start(portAddressIn, IpAddressOut, portAddressAisOut, rovMmsi, _relaySettings);
+                }
+
+                _sonarViewRelayActive = useSonarView;
+
                 btnStopSending.Visible = true;
                 btnStartSending.Visible = false;
+
                 blnAisRunning = true;
                 SetFieldsInactiveAIS();
-                ars.Start(portAddressIn, txt_IPAddressOut.Text, portAddressAisOut, rovMmsi, _relaySettings);
 
-                MessageLogger.Log("SYSTEM", "APP", "-", $"AIS relay started: UDP {portAddressIn} -> {txt_IPAddressOut.Text}:{portAddressAisOut}");
+                MessageLogger.Log(
+                    "SYSTEM",
+                    "APP",
+                    "-",
+                    $"AIS relay started ({(useSonarView ? "SonarView" : "CeruleanTracker")}): " +
+                    $"UDP {portAddressIn} -> {IpAddressOut}:{portAddressAisOut}");
             }
+            catch (System.Net.Sockets.SocketException ex)
+            {
+                MessageLogger.Log(
+                    "SYSTEM",
+                    "APP",
+                    "-",
+                    $"AIS relay failed to bind: {ex.SocketErrorCode} - {ex.Message}");
+
+                MessageBox.Show(
+                    $"Cannot start the UDP listener on port {portAddressIn}.\n\n" +
+                    $"Socket error: {ex.SocketErrorCode}\n\n" +
+                    ex.Message,
+                    "ScubaBase ROV2AIS",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+
+
         }
 
-        private void btnStopSending_Click(object sender, EventArgs e)
+        private async void btnStopSending_Click(object sender, EventArgs e)
         {
-            btnStopSending.Visible = false;
-            btnStartSending.Visible = true;
-            blnAisRunning = false;
-            SetFieldsActiveAIS();
-            _ = ars.StopAsync();
+            // PVG (+ async)
+            //btnStopSending.Visible = false;
+            //btnStartSending.Visible = true;
+            //blnAisRunning = false;
+            //SetFieldsActiveAIS();
+            //_ = ars.StopAsync();
 
-            MessageLogger.Log("SYSTEM", "APP", "-", "AIS relay stopped");
+            //MessageLogger.Log("SYSTEM", "APP", "-", "AIS relay stopped");
+
+            btnStopSending.Enabled = false;
+
+            try
+            {
+                if (_sonarViewRelayActive)
+                {
+                    await sonarViewRelay.StopAsync();
+                }
+                else
+                {
+                    await ars.StopAsync();
+                }
+
+                blnAisRunning = false;
+
+                btnStopSending.Visible = false;
+                btnStartSending.Visible = true;
+
+                SetFieldsActiveAIS();
+
+                MessageLogger.Log(
+                    "SYSTEM",
+                    "APP",
+                    "-",
+                    "AIS relay stopped");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Error stopping AIS relay:\n\n{ex.Message}",
+                    "ScubaBase ROV2AIS",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnStopSending.Enabled = true;
+            }
+
         }
 
         private void btnSaveSettings_Click(object sender, EventArgs e)
@@ -724,7 +832,7 @@ namespace ROV2AIS
             GetCeruleanInterface();
             GetAppConfigMisc();
             GetSavedComPort();
-            MessageLogger.Log("SYSTEM", "APP", "-", $"Configuration loaded. AIS Input={txt_IPAddressIn.Text}:{portAddressIn}, AIS Output={txt_IPAddressOut.Text}:{portAddressAisOut}");
+            MessageLogger.Log("SYSTEM", "APP", "-", $"Configuration loaded. AIS Input={txt_IPAddressIn.Text}:{portAddressIn}, AIS Output={IpAddressOut}:{portAddressAisOut}");
             GetToolTips();
             AlignStartStopBtn();
             SetDelayParametersGPS("maxdelaygpssec", "defaultdelaygpssec", "delaymultipliergpssec", 1);
@@ -769,7 +877,7 @@ namespace ROV2AIS
             }
 
             // GPS forwarding settings
-            _gpsListener.OpenCpnIp = txt_IPAddressOut.Text.Trim();
+            _gpsListener.OpenCpnIp = IpAddressOut.Trim();
             _gpsListener.OpenCpnPort = portAddressGpsOut;
 
             btnStopGPS.Visible = true;
@@ -1004,6 +1112,7 @@ namespace ROV2AIS
             try
             {
                 ars.MessageSent -= Ars_MessageSent;
+                sonarViewRelay.MessageSent -= Ars_MessageSent;
 
                 if (_gpsListener != null)
                 {
@@ -1013,10 +1122,10 @@ namespace ROV2AIS
                 if (ars != null)
                 {
                     await ars.StopAsync();
+                    await sonarViewRelay.StopAsync();
                 }
 
-                if (_messageMonitor != null &&
-                    !_messageMonitor.IsDisposed)
+                if (_messageMonitor != null && !_messageMonitor.IsDisposed)
                 {
                     _messageMonitor.Close();
                 }
@@ -1035,7 +1144,97 @@ namespace ROV2AIS
             _GpsBaudRate = int.TryParse(ReadAppSetting("BaudRate"), out int baud) ? baud : 9600;
         }
 
+        private void chkSendGpsToCpn_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkSendGpsToCpn.Checked && blnGpsRunning)
+            {
+                SetFieldsInactiveGPS();
+            }
+            else
+            {
+                SetFieldsActiveGPS();
+            }
+        }
 
+        private void txt_PortAddressIn_TextChanged(object sender, EventArgs e)
+        {
+            string strMessage = string.Empty;
+
+            if (!Check_PortNumber(txt_PortAddressIn.Text))
+            {
+                strMessage = "ERROR: invalid format for port number '" + txt_PortAddressIn.Text + "' -> max 65535\n\n";
+                strMessage += "Enter correct port number and save settings.";
+                MessageBox.Show(strMessage, "ScubaBase ROV2AIS", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                txt_PortAddressIn.Text = string.Empty;
+                txt_PortAddressIn.Focus();
+                return;
+            }
+            portAddressIn = Convert.ToInt32(txt_PortAddressIn.Text);
+        }
+
+        private void txt_IPAddressIn_TextChanged(object sender, EventArgs e)
+        {
+            string strMessage = string.Empty;
+
+            if (!Check_IpAddress(txt_IPAddressIn.Text))
+            {
+                strMessage = "ERROR: invalid format for IP address '" + txt_IPAddressIn.Text + "' -> 255.255.255.255\n\n";
+                strMessage += "Enter correct IP address and save settings.";
+                MessageBox.Show(strMessage, "ScubaBase ROV2AIS", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                txt_IPAddressIn.Text = string.Empty;
+                txt_IPAddressIn.Focus();
+                return;
+            }
+            IpAddressIn = (txt_IPAddressIn.Text.Trim());
+        }
+
+        private void txt_IPAddressOut_TextChanged(object sender, EventArgs e)
+        {
+            string strMessage = string.Empty;
+
+            if ((txt_IPAddressOut.Text != string.Empty) && (!Check_IpAddress(txt_IPAddressOut.Text)))
+            {
+                strMessage = "ERROR: invalid format for IP address '" + txt_IPAddressOut.Text + "' -> 255.255.255.255\n\n";
+                strMessage += "Enter correct IP address and save settings.";
+                MessageBox.Show(strMessage, "ScubaBase ROV2AIS", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                txt_IPAddressOut.Text = string.Empty;
+                txt_IPAddressOut.Focus();
+                return;
+            }
+            IpAddressOut = (txt_IPAddressOut.Text.Trim());
+        }
+
+        private void txt_PortAddressAISOut_TextChanged(object sender, EventArgs e)
+        {
+            string strMessage = string.Empty;
+
+            if (!Check_PortNumber(txt_PortAddressAISOut.Text))
+            {
+                strMessage = "ERROR: invalid format for port number '" + txt_PortAddressAISOut.Text + "' -> max 65535\n\n";
+                strMessage += "Enter correct port number and save settings.";
+                MessageBox.Show(strMessage, "ScubaBase ROV2AIS", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                txt_PortAddressAISOut.Text = string.Empty;
+                txt_PortAddressAISOut.Focus();
+                return;
+            }
+            portAddressAisOut = Convert.ToInt32(txt_PortAddressAISOut.Text.Trim());
+        }
+
+        private void txt_PortAddressGPSOut_TextChanged(object sender, EventArgs e)
+        {
+            string strMessage = string.Empty;
+
+            if (!Check_PortNumber(txt_PortAddressGPSOut.Text))
+            {
+                strMessage = "ERROR: invalid format for port number '" + txt_PortAddressGPSOut.Text + "' -> max 65535\n\n";
+                strMessage += "Enter correct port number and save settings.";
+                MessageBox.Show(strMessage, "ScubaBase ROV2AIS", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                txt_PortAddressGPSOut.Text = string.Empty;
+                txt_PortAddressGPSOut.Focus();
+                return;
+            }
+            portAddressGpsOut = Convert.ToInt32(txt_PortAddressGPSOut.Text);
+        }
     }
 }
 

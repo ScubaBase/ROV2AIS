@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using static System.Windows.Forms.LinkLabel;
@@ -160,13 +161,13 @@ namespace ROV2AIS
 
                     if (!string.IsNullOrEmpty(aivdmSentence))
                     {
-                        byte[] payload = Encoding.ASCII.GetBytes( aivdmSentence + "\r\n");
+                        byte[] payload = Encoding.ASCII.GetBytes(aivdmSentence + "\r\n");
 
-                        await sender.SendAsync( payload, targetEndpoint, token);
+                        await sender.SendAsync(payload, targetEndpoint, token);
                         string endPoint = MessageMonitorForm.CreateEndpoint(source: "ROVL", ip: targetIp, port: targetPortY);
                         MessageLogger.Log("TX", "AIS", endPoint, aivdmSentence);
 
-                        long count = Interlocked.Increment( ref _messagesSent);
+                        long count = Interlocked.Increment(ref _messagesSent);
 
                         MessageSent?.Invoke(count);
                     }
@@ -176,7 +177,6 @@ namespace ROV2AIS
                     delaySeconds * 1000,
                     token);
             }
-
             await receiveTask;
         }
 

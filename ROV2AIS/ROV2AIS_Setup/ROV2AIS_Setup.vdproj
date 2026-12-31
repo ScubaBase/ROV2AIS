@@ -21,19 +21,19 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_87B2D498F99C445B90A4CCE81E4B58B1"
+        "MsmKey" = "8:_B6291E1B4D964BCB9E1513236A6400B3"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_8C9B07ED74824035A8FC33F23D0C9AC5"
+        "MsmKey" = "8:_B70E1A74AF0C4C1EAD52EDF3CB5591B6"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
         "Entry"
         {
-        "MsmKey" = "8:_EA8C02DDA4F343808EE8CAE54EDBE7BF"
+        "MsmKey" = "8:_F3E122B59C764CD2924D2B2D294DEF0D"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
         }
@@ -134,9 +134,9 @@
         }
         "File"
         {
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_87B2D498F99C445B90A4CCE81E4B58B1"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B6291E1B4D964BCB9E1513236A6400B3"
             {
-            "SourcePath" = "8:..\\..\\..\\..\\Files\\ROV2AIS User Manual.pdf"
+            "SourcePath" = "8:..\\..\\..\\..\\..\\Documents\\ROVL\\Files\\ROV2AIS User Manual.pdf"
             "TargetName" = "8:ROV2AIS User Manual.pdf"
             "Tag" = "8:"
             "Folder" = "8:_0F3CE774546347E39B133191CCE506E6"
@@ -154,9 +154,9 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_8C9B07ED74824035A8FC33F23D0C9AC5"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_B70E1A74AF0C4C1EAD52EDF3CB5591B6"
             {
-            "SourcePath" = "8:..\\..\\..\\..\\Files\\ROV2AIS Quick Start Guide.pdf"
+            "SourcePath" = "8:..\\..\\..\\..\\..\\Documents\\ROVL\\Files\\ROV2AIS Quick Start Guide.pdf"
             "TargetName" = "8:ROV2AIS Quick Start Guide.pdf"
             "Tag" = "8:"
             "Folder" = "8:_0F3CE774546347E39B133191CCE506E6"
@@ -174,9 +174,9 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_EA8C02DDA4F343808EE8CAE54EDBE7BF"
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_F3E122B59C764CD2924D2B2D294DEF0D"
             {
-            "SourcePath" = "8:..\\..\\..\\ScubaBaseRed.ico"
+            "SourcePath" = "8:..\\ROV2AIS\\ScubaBaseRed.ico"
             "TargetName" = "8:ScubaBaseRed.ico"
             "Tag" = "8:"
             "Folder" = "8:_0F3CE774546347E39B133191CCE506E6"
@@ -261,15 +261,15 @@
         {
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:ROV2AIS"
-        "ProductCode" = "8:{FCC1B892-C091-4508-A3A9-906A7F073783}"
-        "PackageCode" = "8:{7433D05A-D9CF-4AB4-AF5A-55B4D0336CCB}"
+        "ProductCode" = "8:{7413E36B-2424-483A-9412-F34C18530DD4}"
+        "PackageCode" = "8:{0083B9F3-A6A7-494E-9E6B-59B385E02350}"
         "UpgradeCode" = "8:{8F987F19-B0A2-4E3E-866A-D350FAB2517A}"
         "AspNetVersion" = "8:2.0.50727.0"
         "RestartWWWService" = "11:FALSE"
-        "RemovePreviousVersions" = "11:FALSE"
+        "RemovePreviousVersions" = "11:TRUE"
         "DetectNewerInstalledVersion" = "11:TRUE"
         "InstallAllUsers" = "11:FALSE"
-        "ProductVersion" = "8:1.0.0"
+        "ProductVersion" = "8:1.1.0"
         "Manufacturer" = "8:ScubaBase"
         "ARPHELPTELEPHONE" = "8:"
         "ARPHELPLINK" = "8:"
@@ -279,7 +279,7 @@
         "Keywords" = "8:"
         "ARPCOMMENTS" = "8:"
         "ARPURLINFOABOUT" = "8:"
-        "ARPPRODUCTICON" = "8:_EA8C02DDA4F343808EE8CAE54EDBE7BF"
+        "ARPPRODUCTICON" = "8:_F3E122B59C764CD2924D2B2D294DEF0D"
         "ARPIconIndex" = "3:0"
         "SearchPath" = "8:"
         "UseSystemSearchPath" = "11:TRUE"
@@ -393,7 +393,7 @@
             "Target" = "8:_435B712DF2D8492DB52590EDDF5B65C3"
             "Folder" = "8:_9D328B18A06B42DBB5542759924E4DAD"
             "WorkingFolder" = "8:_0F3CE774546347E39B133191CCE506E6"
-            "Icon" = "8:_EA8C02DDA4F343808EE8CAE54EDBE7BF"
+            "Icon" = "8:_F3E122B59C764CD2924D2B2D294DEF0D"
             "Feature" = "8:"
             }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_8B35234A78944EFBAECFA38427712CE1"
@@ -404,10 +404,10 @@
             "ShowCmd" = "3:1"
             "IconIndex" = "3:0"
             "Transitive" = "11:FALSE"
-            "Target" = "8:_8C9B07ED74824035A8FC33F23D0C9AC5"
+            "Target" = "8:_B70E1A74AF0C4C1EAD52EDF3CB5591B6"
             "Folder" = "8:_9D328B18A06B42DBB5542759924E4DAD"
             "WorkingFolder" = "8:_0F3CE774546347E39B133191CCE506E6"
-            "Icon" = "8:_EA8C02DDA4F343808EE8CAE54EDBE7BF"
+            "Icon" = "8:_F3E122B59C764CD2924D2B2D294DEF0D"
             "Feature" = "8:"
             }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_BD410FB78594498EA868DE3538E9643B"
@@ -418,10 +418,10 @@
             "ShowCmd" = "3:1"
             "IconIndex" = "3:0"
             "Transitive" = "11:FALSE"
-            "Target" = "8:_87B2D498F99C445B90A4CCE81E4B58B1"
+            "Target" = "8:_B6291E1B4D964BCB9E1513236A6400B3"
             "Folder" = "8:_9D328B18A06B42DBB5542759924E4DAD"
             "WorkingFolder" = "8:_0F3CE774546347E39B133191CCE506E6"
-            "Icon" = "8:_EA8C02DDA4F343808EE8CAE54EDBE7BF"
+            "Icon" = "8:_F3E122B59C764CD2924D2B2D294DEF0D"
             "Feature" = "8:"
             }
         }
@@ -825,7 +825,7 @@
         {
             "{5259A561-127C-4D43-A0A1-72F10C7B3BF8}:_435B712DF2D8492DB52590EDDF5B65C3"
             {
-            "SourcePath" = "8:..\\ROV2AIS\\obj\\Debug\\net10.0-windows\\win-x64\\apphost.exe"
+            "SourcePath" = "8:..\\ROV2AIS\\obj\\Release\\net10.0-windows\\win-x64\\apphost.exe"
             "TargetName" = "8:"
             "Tag" = "8:"
             "Folder" = "8:_0F3CE774546347E39B133191CCE506E6"

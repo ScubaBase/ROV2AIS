@@ -252,6 +252,7 @@
             chkSendGpsToCpn.TabIndex = 25;
             chkSendGpsToCpn.Text = "Send GPS to CPN";
             chkSendGpsToCpn.UseVisualStyleBackColor = true;
+            chkSendGpsToCpn.CheckedChanged += chkSendGpsToCpn_CheckedChanged;
             // 
             // label18
             // 
@@ -334,6 +335,7 @@
             txt_PortAddressGPSOut.Name = "txt_PortAddressGPSOut";
             txt_PortAddressGPSOut.Size = new Size(150, 31);
             txt_PortAddressGPSOut.TabIndex = 22;
+            txt_PortAddressGPSOut.TextChanged += txt_PortAddressGPSOut_TextChanged;
             // 
             // label17
             // 
@@ -502,6 +504,7 @@
             txt_PortAddressAISOut.Name = "txt_PortAddressAISOut";
             txt_PortAddressAISOut.Size = new Size(150, 31);
             txt_PortAddressAISOut.TabIndex = 1;
+            txt_PortAddressAISOut.TextChanged += txt_PortAddressAISOut_TextChanged;
             // 
             // txt_IPAddressOut
             // 
@@ -509,6 +512,7 @@
             txt_IPAddressOut.Name = "txt_IPAddressOut";
             txt_IPAddressOut.Size = new Size(150, 31);
             txt_IPAddressOut.TabIndex = 0;
+            txt_IPAddressOut.TextChanged += txt_IPAddressOut_TextChanged;
             // 
             // groupBox2
             // 
@@ -550,6 +554,7 @@
             txt_PortAddressIn.Name = "txt_PortAddressIn";
             txt_PortAddressIn.Size = new Size(150, 31);
             txt_PortAddressIn.TabIndex = 5;
+            txt_PortAddressIn.TextChanged += txt_PortAddressIn_TextChanged;
             // 
             // label3
             // 
@@ -567,6 +572,7 @@
             txt_IPAddressIn.Name = "txt_IPAddressIn";
             txt_IPAddressIn.Size = new Size(150, 31);
             txt_IPAddressIn.TabIndex = 3;
+            txt_IPAddressIn.TextChanged += txt_IPAddressIn_TextChanged;
             // 
             // label2
             // 
