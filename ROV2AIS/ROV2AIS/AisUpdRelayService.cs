@@ -13,13 +13,14 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement.Window;
 
 namespace ROV2AIS
 {
-    internal class AisUpdRelayService
+    internal class AisUpdRelayService : AisRelayBase
     {
         private readonly AisMessageConverter _converter = new();
-        private CancellationTokenSource? _cts;
-        private Task? _workerTask;
-        private string? _latestRawMessage;
-        private readonly object _lock = new();
+        //private CancellationTokenSource? _cts;
+        //private Task? _workerTask;
+        //private string? _latestRawMessage;
+        //private readonly object _lock = new();
+
         // Live topside boat state (updated from GPS / COM6 $GPHDT listener)
         private double _topsideLat;
         private double _topsideLon;
@@ -29,7 +30,7 @@ namespace ROV2AIS
         public long MessagesSent => _messagesSent;
         public event Action<long>? MessageSent;
 
-        public bool IsRunning => _workerTask != null && !_workerTask.IsCompleted;
+        //public bool IsRunning => _workerTask != null && !_workerTask.IsCompleted;
 
         /// <summary>
         /// Call this whenever your topside GPS or COM6 $GPHDT sentence updates.
@@ -69,23 +70,23 @@ namespace ROV2AIS
             _workerTask = Task.Run(() => RunRelayAsync(listenPortX, targetIp, targetPortY, rovMmsi, settings, token), token);
         }
 
-        public async Task StopAsync()
-        {
-            if (_cts == null) return;
+        //public async Task StopAsync()
+        //{
+        //    if (_cts == null) return;
 
-            _cts.Cancel();
+        //    _cts.Cancel();
 
-            if (_workerTask != null)
-            {
-                try { await _workerTask; }
-                catch (OperationCanceledException) { }
-            }
+        //    if (_workerTask != null)
+        //    {
+        //        try { await _workerTask; }
+        //        catch (OperationCanceledException) { }
+        //    }
 
-            lock (_lock) { _latestRawMessage = null; }
-            _cts.Dispose();
-            _cts = null;
-            _workerTask = null;
-        }
+        //    lock (_lock) { _latestRawMessage = null; }
+        //    _cts.Dispose();
+        //    _cts = null;
+        //    _workerTask = null;
+        //}
 
         private async Task RunRelayAsync(int listenPortX, string targetIp, int targetPortY, uint rovMmsi, RelaySettings settings, CancellationToken token)
         {
