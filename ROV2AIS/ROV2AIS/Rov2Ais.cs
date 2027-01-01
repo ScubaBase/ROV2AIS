@@ -7,8 +7,6 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
-//[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-
 namespace ROV2AIS
 {
     public partial class Rov2Ais : Form
@@ -27,7 +25,6 @@ namespace ROV2AIS
         int delayGPS = 0;
         int delayMultiplierAIS = 1;
         int delayMultiplierGPS = 1;
-        //int numOfLines;
         public uint rovMmsi = 990000001;
         public string IpAddressIn;
         public int portAddressIn;
@@ -43,7 +40,6 @@ namespace ROV2AIS
         private double? _currentLongitude;
         private bool _hasValidFix;
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        //public string CurrentCoordinateFormat { get; set; } = "DD";
         public CoordinateFormat CurrentCoordinateFormat { get; set; } = CoordinateFormat.Dd;
         private MessageMonitorForm? _messageMonitor;
 
@@ -78,10 +74,11 @@ namespace ROV2AIS
 
             if (acceptFormInstance == null || acceptFormInstance.IsDisposed)
             {
-                //acceptFormInstance = new AisWarning();
-                //acceptFormInstance.Show();
+                acceptFormInstance = new AisWarning();
+                acceptFormInstance.Show();
             }
 
+            this.Text += " " + ReadAppSetting("version");
         }
 
         private void GpsListener_TelemetryUpdated(GpsTelemetry data)
@@ -142,30 +139,6 @@ namespace ROV2AIS
             Close();
         }
 
-        private void ValidateIPAddress(string ipAddress)
-        {
-            if (IPAddress.TryParse(ipAddress, out _))
-            {
-                return; // Valid IP, do nothing
-            }
-
-            DialogResult result = MessageBox.Show(
-                "The IP address format is invalid.\n\n" +
-                "Expected format: ###.###.###.### (numbers 0–255)\n" +
-                "Example: 192.168.1.1\n\n" +
-                "Click Retry to fix it, or Cancel to continue anyway.",
-                "ScubaBase ROV2AIS",
-                MessageBoxButtons.RetryCancel,
-                MessageBoxIcon.Warning);
-
-            if (result == DialogResult.Retry)
-            {
-                txt_IPAddressIn.Focus();
-                txt_IPAddressIn.SelectAll(); // highlights text for easy retyping
-            }
-            // If Cancel ("Continue"), do nothing and allow moving on 
-        }
-
         public static string ReadAppSetting(string key)
         {
             string value = ConfigurationManager.AppSettings[key];
@@ -179,7 +152,6 @@ namespace ROV2AIS
                 MessageBox.Show(strMessage, "ScubaBase ROV2AIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return string.Empty;
             }
-
             return value;
         }
 
@@ -279,24 +251,6 @@ namespace ROV2AIS
             {
                 portAddressGpsOut = Convert.ToInt32(txt_PortAddressGPSOut.Text);
             }
-        }
-
-        private void GetMMSIData()
-        {
-            txtMMSINumber.Text = ReadAppSetting("mmsinumber");
-            if (!Check_MMSI(txtMMSINumber.Text))
-            {
-                string strMessage = "ERROR: invalid format for MMSI number '" + txtMMSINumber.Text + "'.\n";
-                strMessage += "Preferred range for synthetic AIS targets is 990000000..999999999.\n\n";
-                strMessage += "Enter correct MMSI number and save settings.";
-                MessageBox.Show(strMessage, "ScubaBase ROV2AIS", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                txtMMSINumber.Text = string.Empty;
-                rovMmsi = 0;
-                txtMMSINumber.Focus();
-                return;
-            }
-            rovMmsi = Convert.ToUInt32(txtMMSINumber.Text);
-
         }
 
         private void GetCeruleanInterface()
@@ -410,7 +364,6 @@ namespace ROV2AIS
             return true;
         }
 
-
         private bool Check_MMSI(string mmsi)
         {
             if (!Regex.IsMatch(mmsi, @"^\d{9}$"))
@@ -446,7 +399,6 @@ namespace ROV2AIS
             {
                 aboutFormInstance.SetTooltipsEnabled(chkShowTooltips.Checked);
             }
-
         }
 
         private void SetDelayParametersAIS(string locDelayUnits, string locMaxDelay, string locDefaultDelay, string locDelayMultiplier, int locTickFreq, string locActiveDelayMode)
@@ -657,18 +609,6 @@ namespace ROV2AIS
 
         private void btnStartSending_Click(object sender, EventArgs e)
         {
-            // PVG
-            //if (delayAIS != 0)
-            //{
-            //    btnStopSending.Visible = true;
-            //    btnStartSending.Visible = false;
-            //    blnAisRunning = true;
-            //    SetFieldsInactiveAIS();
-            //    ars.Start(portAddressIn, txt_IPAddressOut.Text, portAddressAisOut, rovMmsi, _relaySettings);
-
-            //    MessageLogger.Log("SYSTEM", "APP", "-", $"AIS relay started: UDP {portAddressIn} -> {txt_IPAddressOut.Text}:{portAddressAisOut}");
-            //}
-
             if (delayAIS == 0)
                 return;
 
@@ -719,21 +659,10 @@ namespace ROV2AIS
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
-
-
         }
 
         private async void btnStopSending_Click(object sender, EventArgs e)
         {
-            // PVG (+ async)
-            //btnStopSending.Visible = false;
-            //btnStartSending.Visible = true;
-            //blnAisRunning = false;
-            //SetFieldsActiveAIS();
-            //_ = ars.StopAsync();
-
-            //MessageLogger.Log("SYSTEM", "APP", "-", "AIS relay stopped");
-
             btnStopSending.Enabled = false;
 
             try
@@ -754,11 +683,7 @@ namespace ROV2AIS
 
                 SetFieldsActiveAIS();
 
-                MessageLogger.Log(
-                    "SYSTEM",
-                    "APP",
-                    "-",
-                    "AIS relay stopped");
+                MessageLogger.Log("SYSTEM", "APP", "-", "AIS relay stopped");
             }
             catch (Exception ex)
             {
@@ -771,8 +696,8 @@ namespace ROV2AIS
             finally
             {
                 btnStopSending.Enabled = true;
+                System.Media.SystemSounds.Exclamation.Play();
             }
-
         }
 
         private void btnSaveSettings_Click(object sender, EventArgs e)
@@ -930,6 +855,7 @@ namespace ROV2AIS
             lblHeading.Text = "---";
             lblLat.Text = "---";
             lblLon.Text = "---";
+            System.Media.SystemSounds.Exclamation.Play();
         }
 
         private void Ars_MessageSent(long count)
@@ -998,7 +924,6 @@ namespace ROV2AIS
             }
             rovMmsi = Convert.ToUInt32(txtMMSINumber.Text);
 
-            //cbxCeruleanInterface.Text = ReadAppSetting("ceruleaninterface");
             cbxCeruleanInterface.Items.Clear();
             cbxCeruleanInterface.Items.Add(ReadAppSetting("ceruleaninterface1"));
             cbxCeruleanInterface.Items.Add(ReadAppSetting("ceruleaninterface2"));

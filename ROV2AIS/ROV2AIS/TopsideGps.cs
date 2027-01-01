@@ -256,6 +256,7 @@ namespace ROV2AIS
 
             btnConnectGPS.Visible = true;
             btnDisconnectGPS.Visible = false;
+            System.Media.SystemSounds.Exclamation.Play();
         }
 
         public void SetGpsRunning(bool connected)
